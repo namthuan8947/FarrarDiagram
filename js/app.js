@@ -1,10 +1,10 @@
 /**
- * Controller quản lý state, form nhập liệu thời gian thực, validation và preset lâm sàng
+ * Controller quản lý state, form nhập liệu thời gian thực, tùy chỉnh màu/độ dày và validation
  */
 (function () {
   'use strict';
 
-  const { render, validateZigzagPoints } = window.FarrarEngine;
+  const { render, validateZigzagPoints, DEFAULT_COLORS } = window.FarrarEngine;
   const { downloadSvg, downloadPng, copyPngToClipboard } = window.FarrarExport;
 
   let nextId = 1;
@@ -18,7 +18,7 @@
     };
   }
 
-  // Trạng thái mặc định: Thẳng (không có điểm ziczag ở cả 2 thì)
+  // Trạng thái mặc định: Thẳng, có lưới chia, mũi tên sang bên đi ngang
   function getDefaultState() {
     return {
       title: 'Sơ Đồ Farrar',
@@ -29,8 +29,18 @@
       openingZigzags: [],
       closingZigzags: [],
       repeatOpeningPath: false,
-      showGrid: false,
+      showGrid: true,
       showPointLabels: false,
+      lateralHorizontal: true,
+      arrowWidth: 2.6,
+      axisWidth: 2.2,
+      colors: {
+        rightLateral: DEFAULT_COLORS.rightLateral,
+        leftLateral: DEFAULT_COLORS.leftLateral,
+        opening: DEFAULT_COLORS.opening,
+        closing: DEFAULT_COLORS.closing,
+        axis: DEFAULT_COLORS.axis,
+      },
     };
   }
 
@@ -46,7 +56,29 @@
     diagramTitle: document.getElementById('diagramTitle'),
     showGrid: document.getElementById('showGrid'),
     showPointLabels: document.getElementById('showPointLabels'),
+    lateralHorizontal: document.getElementById('lateralHorizontal'),
     amplitudeWarning: document.getElementById('amplitudeWarning'),
+
+    colorRight: document.getElementById('colorRight'),
+    colorLeft: document.getElementById('colorLeft'),
+    colorOpening: document.getElementById('colorOpening'),
+    colorClosing: document.getElementById('colorClosing'),
+    colorAxis: document.getElementById('colorAxis'),
+    arrowWidth: document.getElementById('arrowWidth'),
+    arrowWidthVal: document.getElementById('arrowWidthVal'),
+    axisWidth: document.getElementById('axisWidth'),
+    axisWidthVal: document.getElementById('axisWidthVal'),
+
+    dotRight: document.getElementById('dotRight'),
+    dotLeft: document.getElementById('dotLeft'),
+    dotAxis: document.getElementById('dotAxis'),
+    badgeOpen: document.getElementById('badgeOpen'),
+    badgeClose: document.getElementById('badgeClose'),
+    swatchRight: document.getElementById('swatchRight'),
+    swatchLeft: document.getElementById('swatchLeft'),
+    swatchOpen: document.getElementById('swatchOpen'),
+    swatchClose: document.getElementById('swatchClose'),
+    swatchAxis: document.getElementById('swatchAxis'),
 
     addOpeningBtn: document.getElementById('addOpeningZigzag'),
     openingList: document.getElementById('openingZigzagList'),
@@ -58,7 +90,6 @@
     repeatCheckbox: document.getElementById('repeatOpeningPath'),
     closingWrapper: document.getElementById('closingControlsWrapper'),
 
-    scaleIndicator: document.getElementById('scaleIndicator'),
     statusIndicator: document.getElementById('statusIndicator'),
 
     btnReset: document.getElementById('btnReset'),
@@ -91,6 +122,21 @@
     return Math.round(lastDepth + Math.min(10, remaining * 0.5));
   }
 
+  function syncColorIndicators() {
+    const c = state.colors;
+    dom.dotRight.style.background = c.rightLateral;
+    dom.dotLeft.style.background = c.leftLateral;
+    dom.dotAxis.style.background = c.axis;
+    dom.badgeOpen.style.background = c.opening;
+    dom.badgeClose.style.background = c.closing;
+
+    dom.swatchRight.style.background = c.rightLateral;
+    dom.swatchLeft.style.background = c.leftLateral;
+    dom.swatchOpen.style.background = c.opening;
+    dom.swatchClose.style.background = c.closing;
+    dom.swatchAxis.style.background = `repeating-linear-gradient(to right, ${c.axis} 0, ${c.axis} 5px, transparent 5px, transparent 9px)`;
+  }
+
   function syncTopInputsFromState() {
     dom.rightLateral.value = state.rightLateral;
     dom.leftLateral.value = state.leftLateral;
@@ -100,6 +146,20 @@
     dom.repeatCheckbox.checked = state.repeatOpeningPath;
     dom.showGrid.checked = state.showGrid;
     dom.showPointLabels.checked = state.showPointLabels;
+    dom.lateralHorizontal.checked = state.lateralHorizontal;
+
+    dom.colorRight.value = state.colors.rightLateral;
+    dom.colorLeft.value = state.colors.leftLateral;
+    dom.colorOpening.value = state.colors.opening;
+    dom.colorClosing.value = state.colors.closing;
+    dom.colorAxis.value = state.colors.axis;
+
+    dom.arrowWidth.value = state.arrowWidth;
+    dom.arrowWidthVal.textContent = `${Number(state.arrowWidth).toFixed(1)} px`;
+    dom.axisWidth.value = state.axisWidth;
+    dom.axisWidthVal.textContent = `${Number(state.axisWidth).toFixed(1)} px`;
+
+    syncColorIndicators();
   }
 
   /**
@@ -139,14 +199,14 @@
           <div class="field">
             <label>Biên độ từ O</label>
             <div class="input-unit">
-              <input type="number" data-field="depth" min="0.5" max="${maxOpen}" step="0.5" value="${pt.depth}" />
+              <input type="number" data-field="depth" min="0.5" max="${maxOpen}" step="0.5" value="${pt.depth}" inputmode="decimal" />
               <span>mm</span>
             </div>
           </div>
           <div class="field">
             <label>Độ lệch ngang</label>
             <div class="input-unit">
-              <input type="number" data-field="offset" min="0.5" max="20" step="0.5" value="${pt.offset}" />
+              <input type="number" data-field="offset" min="0.5" max="20" step="0.5" value="${pt.offset}" inputmode="decimal" />
               <span>mm</span>
             </div>
           </div>
@@ -154,7 +214,6 @@
         <div class="zigzag-error" ${ptErrors.length ? '' : 'hidden'}>${ptErrors.join(' ')}</div>
       `;
 
-      // Sự kiện thay đổi dữ liệu thời gian thực (không re-render toàn bộ DOM card để giữ focus con trỏ)
       card.querySelector('[data-field="dir"]').addEventListener('change', (e) => {
         pt.dir = e.target.value;
         updateDiagramAndValidation();
@@ -183,9 +242,6 @@
     });
   }
 
-  /**
-   * Cập nhật thông báo lỗi trực tiếp trên các thẻ hiện có mà không làm mất focus input
-   */
   function updateCardValidationUI(phase, errors) {
     const container = phase === 'closing' ? dom.closingList : dom.openingList;
     const cards = container.querySelectorAll('.zigzag-card');
@@ -215,7 +271,6 @@
     const rightLat = Number(state.rightLateral);
     const leftLat = Number(state.leftLateral);
 
-    // Cảnh báo biên độ cơ bản
     const ampWarnings = [];
     if (!Number.isFinite(maxOpen) || maxOpen < 5) {
       ampWarnings.push('Biên độ há miệng tối đa nên ≥ 5 mm.');
@@ -248,16 +303,16 @@
       openingErrors.reduce((sum, arr) => sum + arr.length, 0) +
       closingErrors.reduce((sum, arr) => sum + arr.length, 0);
 
+    // Chỉ hiển thị cảnh báo khi có thông số không hợp lệ
     if (totalWarnings > 0) {
-      dom.statusIndicator.textContent = `${totalWarnings} cảnh báo nhập liệu`;
-      dom.statusIndicator.classList.add('has-warnings');
+      dom.statusIndicator.textContent = `${totalWarnings} thông số không hợp lệ`;
+      dom.statusIndicator.hidden = false;
     } else {
-      dom.statusIndicator.textContent = 'Thông số hợp lệ';
-      dom.statusIndicator.classList.remove('has-warnings');
+      dom.statusIndicator.textContent = '';
+      dom.statusIndicator.hidden = true;
     }
 
-    const meta = render(dom.svg, state);
-    dom.scaleIndicator.textContent = `Tỷ lệ: 1 mm = ${meta.scale.toFixed(1)} px`;
+    render(dom.svg, state);
   }
 
   function fullSync() {
@@ -268,59 +323,7 @@
     updateDiagramAndValidation();
   }
 
-  // Các mẫu lâm sàng nhanh
-  function applyPreset(name) {
-    if (name === 'straight') {
-      state = getDefaultState();
-    } else if (name === 'reference') {
-      // Khớp hình ảnh tham khảo: 6 mm (P), 5 mm (T), 40(+2) mm, Thì há lệch Trái (phải màn hình), Thì ngậm lệch Phải (trái màn hình)
-      state = {
-        ...getDefaultState(),
-        rightLateral: 6,
-        leftLateral: 5,
-        maxOpening: 40,
-        overbite: 2,
-        openingZigzags: [createZigzag('left', 30, 4.5)],
-        closingZigzags: [createZigzag('right', 30, 4.5)],
-        repeatOpeningPath: false,
-      };
-    } else if (name === 's-curve') {
-      state = {
-        ...getDefaultState(),
-        rightLateral: 8,
-        leftLateral: 7,
-        maxOpening: 42,
-        overbite: 2,
-        openingZigzags: [
-          createZigzag('right', 14, 3.5),
-          createZigzag('left', 28, 4),
-        ],
-        closingZigzags: [
-          createZigzag('left', 16, 3),
-          createZigzag('right', 30, 3.5),
-        ],
-        repeatOpeningPath: false,
-      };
-    } else if (name === 'repeat') {
-      state = {
-        ...getDefaultState(),
-        rightLateral: 7,
-        leftLateral: 6,
-        maxOpening: 38,
-        overbite: 1.5,
-        openingZigzags: [
-          createZigzag('right', 15, 3.5),
-          createZigzag('left', 27, 3),
-        ],
-        closingZigzags: [],
-        repeatOpeningPath: true,
-      };
-    }
-    fullSync();
-    showToast('Đã áp dụng mẫu lâm sàng.');
-  }
-
-  // Gắn sự kiện cho các ô nhập liệu chính
+  // Sự kiện nhập liệu chính
   dom.rightLateral.addEventListener('input', (e) => {
     state.rightLateral = Number(e.target.value);
     updateDiagramAndValidation();
@@ -353,6 +356,39 @@
 
   dom.showPointLabels.addEventListener('change', (e) => {
     state.showPointLabels = e.target.checked;
+    updateDiagramAndValidation();
+  });
+
+  dom.lateralHorizontal.addEventListener('change', (e) => {
+    state.lateralHorizontal = e.target.checked;
+    updateDiagramAndValidation();
+  });
+
+  // Sự kiện chỉnh màu & độ dày mũi tên
+  const colorBindings = [
+    ['colorRight', 'rightLateral'],
+    ['colorLeft', 'leftLateral'],
+    ['colorOpening', 'opening'],
+    ['colorClosing', 'closing'],
+    ['colorAxis', 'axis'],
+  ];
+  colorBindings.forEach(([domKey, colorKey]) => {
+    dom[domKey].addEventListener('input', (e) => {
+      state.colors[colorKey] = e.target.value;
+      syncColorIndicators();
+      updateDiagramAndValidation();
+    });
+  });
+
+  dom.arrowWidth.addEventListener('input', (e) => {
+    state.arrowWidth = Number(e.target.value);
+    dom.arrowWidthVal.textContent = `${state.arrowWidth.toFixed(1)} px`;
+    updateDiagramAndValidation();
+  });
+
+  dom.axisWidth.addEventListener('input', (e) => {
+    state.axisWidth = Number(e.target.value);
+    dom.axisWidthVal.textContent = `${state.axisWidth.toFixed(1)} px`;
     updateDiagramAndValidation();
   });
 
@@ -390,18 +426,11 @@
     updateDiagramAndValidation();
   });
 
-  // Preset buttons
-  document.querySelectorAll('[data-preset]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyPreset(btn.dataset.preset);
-    });
-  });
-
   // Toolbar actions
   dom.btnReset.addEventListener('click', () => {
     state = getDefaultState();
     fullSync();
-    showToast('Đã đặt lại về chế độ thẳng mặc định.');
+    showToast('Đã đặt lại về mặc định.');
   });
 
   dom.btnDownloadSvg.addEventListener('click', () => {

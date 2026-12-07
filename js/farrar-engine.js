@@ -14,14 +14,14 @@
   const ORIGIN_X = 410;
   const ORIGIN_Y = 132;
 
-  const COLORS = {
+  const DEFAULT_COLORS = {
     axis: '#0f172a',
     grid: '#e2e8f0',
     gridLabel: '#94a3b8',
-    rightLateral: '#4d7c0f', // Xanh lá olive - Đưa hàm sang Phải (P)
-    leftLateral: '#e11d98',  // Hồng đậm - Đưa hàm sang Trái (T)
-    opening: '#2563eb',      // Xanh dương - Thì Há
-    closing: '#ea580c',      // Cam - Thì Ngậm
+    rightLateral: '#4d7c0f', // Đưa hàm sang Phải (P)
+    leftLateral: '#e11d98',  // Đưa hàm sang Trái (T)
+    opening: '#2563eb',      // Thì Há
+    closing: '#ea580c',      // Thì Ngậm
     boxStroke: '#1e293b',
     text: '#0f172a',
   };
@@ -141,7 +141,7 @@
         height,
         rx: 2,
         fill: '#ffffff',
-        stroke: COLORS.boxStroke,
+        stroke: DEFAULT_COLORS.boxStroke,
         'stroke-width': 1.4,
       })
     );
@@ -155,7 +155,7 @@
           'dominant-baseline': 'middle',
           'font-family': 'Georgia, "Times New Roman", serif',
           'font-size': 22,
-          fill: COLORS.text,
+          fill: DEFAULT_COLORS.text,
         },
         text
       )
@@ -164,7 +164,7 @@
   }
 
   /**
-   * Vẽ quỹ đạo polyline có mũi tên ở cuối
+   * Vẽ quỹ đạo polyline có mũi tên ở cuối (đầu mũi tên co giãn hài hòa theo độ dày nét)
    */
   function renderTrajectory(parent, ptsPx, color, strokeWidth) {
     if (ptsPx.length < 2) return;
@@ -173,8 +173,8 @@
     const prev = ptsPx[lastIdx - 1];
     const tip = ptsPx[lastIdx];
 
-    const arrowLen = 13;
-    const arrowHalfW = 5.5;
+    const arrowLen = Math.max(10, 7 + strokeWidth * 2.2);
+    const arrowHalfW = Math.max(4.2, 2.5 + strokeWidth * 1.15);
     const shortenedTip = shortenEnd(prev.x, prev.y, tip.x, tip.y, arrowLen - 2);
 
     const drawPts = ptsPx.slice(0, lastIdx);
@@ -201,7 +201,7 @@
   }
 
   /**
-   * Lọc các điểm hợp lệ để vẽ (vẫn vẽ mượt mà ngay cả khi người dùng đang gõ dở)
+   * Lọc các điểm hợp lệ để vẽ
    */
   function getDrawablePoints(points, maxOpening) {
     return points
@@ -220,12 +220,16 @@
 
   /**
    * Render toàn bộ Sơ đồ Farrar vào thẻ <svg>
-   * Trả về metadata { scale, axisHalfMm, hasWarnings, ... }
    */
   function render(svgEl, state) {
     while (svgEl.firstChild) {
       svgEl.removeChild(svgEl.firstChild);
     }
+
+    const colors = Object.assign({}, DEFAULT_COLORS, state.colors || {});
+    const arrowWidth = Math.max(1, Number(state.arrowWidth) || 2.6);
+    const axisWidth = Math.max(1, Number(state.axisWidth) || 2.2);
+    const lateralHorizontal = state.lateralHorizontal !== false;
 
     const rightLat = Math.max(0, Number(state.rightLateral) || 0);
     const leftLat = Math.max(0, Number(state.leftLateral) || 0);
@@ -239,7 +243,7 @@
       : state.closingZigzags || [];
     const closingDrawable = getDrawablePoints(closingSource, maxOpening);
 
-    // Tính toán tỷ lệ scale đồng nhất (1:1 theo trục X và Y)
+    // Tính tỷ lệ scale đồng nhất 1:1 theo trục X và Y
     const maxZigzagOffset = Math.max(
       0,
       ...openingDrawable.map((p) => p.offset),
@@ -249,8 +253,8 @@
     const axisHalfMm = Math.max(rightLat, leftLat, 8) + 6;
     const neededHalfW = Math.max(axisHalfMm + 2, maxZigzagOffset + 5, 14);
 
-    const availH = VIEW_H - ORIGIN_Y - 56; // 432 px
-    const availHalfW = ORIGIN_X - 115;     // 295 px
+    const availH = VIEW_H - ORIGIN_Y - 56;
+    const availHalfW = ORIGIN_X - 115;
 
     const scaleY = availH / maxOpening;
     const scaleX = availHalfW / neededHalfW;
@@ -259,7 +263,7 @@
     const toX = (mm) => ORIGIN_X + mm * scale;
     const toY = (mm) => ORIGIN_Y + mm * scale;
 
-    // 1. Nền trắng (để export PNG không bị trong suốt)
+    // 1. Nền trắng
     svgEl.appendChild(
       el('rect', {
         x: 0,
@@ -270,7 +274,7 @@
       })
     );
 
-    // 2. Lưới chia mm (tùy chọn)
+    // 2. Lưới chia mm
     if (state.showGrid) {
       const gridGroup = el('g', { class: 'mm-grid' });
       const stepMm = 5;
@@ -286,7 +290,7 @@
             y1: ORIGIN_Y - 12,
             x2: gx,
             y2: Math.min(VIEW_H - 25, toY(maxOpening) + 20),
-            stroke: xMm % 10 === 0 ? '#cbd5e1' : COLORS.grid,
+            stroke: xMm % 10 === 0 ? '#cbd5e1' : colors.grid,
             'stroke-width': xMm % 10 === 0 ? 0.9 : 0.6,
           })
         );
@@ -301,7 +305,7 @@
             y1: gy,
             x2: Math.min(VIEW_W - 30, toX(maxXGrid)),
             y2: gy,
-            stroke: yMm % 10 === 0 ? '#cbd5e1' : COLORS.grid,
+            stroke: yMm % 10 === 0 ? '#cbd5e1' : colors.grid,
             'stroke-width': yMm % 10 === 0 ? 0.9 : 0.6,
           })
         );
@@ -314,7 +318,7 @@
                 y: gy - 3,
                 'font-family': 'Inter, sans-serif',
                 'font-size': 10,
-                fill: COLORS.gridLabel,
+                fill: colors.gridLabel,
               },
               `${yMm}mm`
             )
@@ -335,7 +339,7 @@
           'font-family': 'Inter, "Segoe UI", Arial, sans-serif',
           'font-size': 28,
           'font-weight': 600,
-          fill: COLORS.text,
+          fill: colors.text,
         },
         title
       )
@@ -347,23 +351,26 @@
     const rightAxisEnd = toX(axisHalfMm);
     const bottomAxisEnd = toY(maxOpening) + 14;
 
+    const axisArrowLen = Math.max(9, 6.5 + axisWidth * 2);
+    const axisArrowHalfW = Math.max(3.8, 2.3 + axisWidth * 1.1);
+
     // Trục ngang nét đứt
     axisGroup.appendChild(
       el('line', {
-        x1: leftAxisEnd + 10,
+        x1: leftAxisEnd + axisArrowLen - 1,
         y1: ORIGIN_Y,
-        x2: rightAxisEnd - 10,
+        x2: rightAxisEnd - axisArrowLen + 1,
         y2: ORIGIN_Y,
-        stroke: COLORS.axis,
-        'stroke-width': 2.2,
+        stroke: colors.axis,
+        'stroke-width': axisWidth,
         'stroke-dasharray': '9 7',
       })
     );
     axisGroup.appendChild(
-      createArrowhead(leftAxisEnd, ORIGIN_Y, ORIGIN_X, ORIGIN_Y, COLORS.axis, 11, 5)
+      createArrowhead(leftAxisEnd, ORIGIN_Y, ORIGIN_X, ORIGIN_Y, colors.axis, axisArrowLen, axisArrowHalfW)
     );
     axisGroup.appendChild(
-      createArrowhead(rightAxisEnd, ORIGIN_Y, ORIGIN_X, ORIGIN_Y, COLORS.axis, 11, 5)
+      createArrowhead(rightAxisEnd, ORIGIN_Y, ORIGIN_X, ORIGIN_Y, colors.axis, axisArrowLen, axisArrowHalfW)
     );
 
     // Trục dọc nét đứt
@@ -372,72 +379,76 @@
         x1: ORIGIN_X,
         y1: ORIGIN_Y,
         x2: ORIGIN_X,
-        y2: bottomAxisEnd - 10,
-        stroke: COLORS.axis,
-        'stroke-width': 2.2,
+        y2: bottomAxisEnd - axisArrowLen + 1,
+        stroke: colors.axis,
+        'stroke-width': axisWidth,
         'stroke-dasharray': '9 7',
       })
     );
     axisGroup.appendChild(
-      createArrowhead(ORIGIN_X, bottomAxisEnd, ORIGIN_X, ORIGIN_Y, COLORS.axis, 11, 5)
+      createArrowhead(ORIGIN_X, bottomAxisEnd, ORIGIN_X, ORIGIN_Y, colors.axis, axisArrowLen, axisArrowHalfW)
     );
     svgEl.appendChild(axisGroup);
 
     // 5. Mũi tên đưa hàm sang bên (P = trái màn hình, T = phải màn hình)
     const lateralGroup = el('g', { class: 'lateral-excursions' });
-    const lateralDropPx = Math.min(12, Math.max(6, scale * 0.9));
+    // Mặc định đi ngang hoàn toàn (0px); khi tắt chế độ đi ngang thì lệch xuống nhẹ (4px)
+    const lateralDropPx = lateralHorizontal ? 0 : 4;
+    const latArrowLen = Math.max(10, 7 + arrowWidth * 2.1);
+    const latArrowHalfW = Math.max(4.2, 2.4 + arrowWidth * 1.15);
 
     if (rightLat > 0) {
       const tipX = toX(-rightLat);
       const tipY = ORIGIN_Y + lateralDropPx;
-      const shortEnd = shortenEnd(ORIGIN_X, ORIGIN_Y, tipX, tipY, 11);
+      const shortEnd = shortenEnd(ORIGIN_X, ORIGIN_Y, tipX, tipY, latArrowLen - 2);
       lateralGroup.appendChild(
         el('line', {
           x1: ORIGIN_X,
           y1: ORIGIN_Y,
           x2: shortEnd.x,
           y2: shortEnd.y,
-          stroke: COLORS.rightLateral,
-          'stroke-width': 2.6,
+          stroke: colors.rightLateral,
+          'stroke-width': arrowWidth,
           'stroke-linecap': 'round',
         })
       );
       lateralGroup.appendChild(
-        createArrowhead(tipX, tipY, ORIGIN_X, ORIGIN_Y, COLORS.rightLateral, 12, 5.5)
+        createArrowhead(tipX, tipY, ORIGIN_X, ORIGIN_Y, colors.rightLateral, latArrowLen, latArrowHalfW)
       );
     }
 
     if (leftLat > 0) {
       const tipX = toX(leftLat);
       const tipY = ORIGIN_Y + lateralDropPx;
-      const shortEnd = shortenEnd(ORIGIN_X, ORIGIN_Y, tipX, tipY, 11);
+      const shortEnd = shortenEnd(ORIGIN_X, ORIGIN_Y, tipX, tipY, latArrowLen - 2);
       lateralGroup.appendChild(
         el('line', {
           x1: ORIGIN_X,
           y1: ORIGIN_Y,
           x2: shortEnd.x,
           y2: shortEnd.y,
-          stroke: COLORS.leftLateral,
-          'stroke-width': 2.6,
+          stroke: colors.leftLateral,
+          'stroke-width': arrowWidth,
           'stroke-linecap': 'round',
         })
       );
       lateralGroup.appendChild(
-        createArrowhead(tipX, tipY, ORIGIN_X, ORIGIN_Y, COLORS.leftLateral, 12, 5.5)
+        createArrowhead(tipX, tipY, ORIGIN_X, ORIGIN_Y, colors.leftLateral, latArrowLen, latArrowHalfW)
       );
     }
     svgEl.appendChild(lateralGroup);
 
-    // 6. Quỹ đạo Thì Há (xanh dương) & Thì Ngậm (cam)
+    // 6. Quỹ đạo Thì Há & Thì Ngậm
     const bothStraight = openingDrawable.length === 0 && closingDrawable.length === 0;
     const isOverlapping = bothStraight || Boolean(state.repeatOpeningPath);
-    const openShiftPx = isOverlapping ? 3.5 : 0;
-    const closeShiftPx = isOverlapping ? -3.5 : 0;
+    const sepPx = Math.max(3.5, arrowWidth * 1.35);
+    const openShiftPx = isOverlapping ? sepPx : 0;
+    const closeShiftPx = isOverlapping ? -sepPx : 0;
 
-    // Tạo danh sách đỉnh (px) cho Thì Há: O -> zigzag points -> MaxOpening
+    // Thì Há: O -> zigzag points -> MaxOpening
     const openingPtsPx = [{ x: ORIGIN_X + openShiftPx, y: ORIGIN_Y }];
     openingDrawable.forEach((pt) => {
-      const sign = pt.dir === 'right' ? -1 : 1; // Sang Phải BN -> trái màn hình (-)
+      const sign = pt.dir === 'right' ? -1 : 1;
       openingPtsPx.push({
         x: toX(sign * pt.offset) + openShiftPx,
         y: toY(pt.depth),
@@ -445,7 +456,7 @@
     });
     openingPtsPx.push({ x: ORIGIN_X + openShiftPx, y: toY(maxOpening) });
 
-    // Tạo danh sách đỉnh (px) cho Thì Ngậm: MaxOpening -> reverse(zigzag points) -> O
+    // Thì Ngậm: MaxOpening -> reverse(zigzag points) -> O
     const closingPtsPx = [{ x: ORIGIN_X + closeShiftPx, y: toY(maxOpening) }];
     [...closingDrawable].reverse().forEach((pt) => {
       const sign = pt.dir === 'right' ? -1 : 1;
@@ -457,8 +468,8 @@
     closingPtsPx.push({ x: ORIGIN_X + closeShiftPx, y: ORIGIN_Y });
 
     const trajGroup = el('g', { class: 'trajectories' });
-    renderTrajectory(trajGroup, openingPtsPx, COLORS.opening, 2.6);
-    renderTrajectory(trajGroup, closingPtsPx, COLORS.closing, 2.6);
+    renderTrajectory(trajGroup, openingPtsPx, colors.opening, arrowWidth);
+    renderTrajectory(trajGroup, closingPtsPx, colors.closing, arrowWidth);
     svgEl.appendChild(trajGroup);
 
     // 7. Nhãn tọa độ điểm Ziczag (tùy chọn)
@@ -503,27 +514,24 @@
         });
       };
 
-      drawLabels(openingDrawable, COLORS.opening, openShiftPx, 'Há');
+      drawLabels(openingDrawable, colors.opening, openShiftPx, 'Há');
       if (!state.repeatOpeningPath) {
-        drawLabels(closingDrawable, COLORS.closing, closeShiftPx, 'Ngậm');
+        drawLabels(closingDrawable, colors.closing, closeShiftPx, 'Ngậm');
       }
       svgEl.appendChild(labelGroup);
     }
 
-    // 8. Các khung chú thích thông số chuẩn (như hình mẫu)
+    // 8. Các khung chú thích thông số chuẩn
     const calloutsGroup = el('g', { class: 'callouts' });
 
-    // Hộp bên trái: Đưa hàm sang Phải (P)
     calloutsGroup.appendChild(
       createCalloutBox(32, 34, 178, 56, `${formatNum(rightLat)} mm (P)`)
     );
 
-    // Hộp bên phải: Đưa hàm sang Trái (T)
     calloutsGroup.appendChild(
       createCalloutBox(VIEW_W - 210, 34, 178, 56, `${formatNum(leftLat)} mm (T)`)
     );
 
-    // Hộp góc dưới phải: Há miệng tối đa (+ độ cắn phủ nếu có)
     const openingText =
       overbite > 0
         ? `${formatNum(maxOpening)}(+${formatNum(overbite)}) mm`
@@ -545,6 +553,7 @@
     render,
     validateZigzagPoints,
     formatNum,
+    DEFAULT_COLORS,
     VIEW_W,
     VIEW_H,
   };

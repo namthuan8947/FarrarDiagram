@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sơ Đồ Farrar — Khám Động Học Khớp Thái Dương Hàm</title>
+  <title>Sơ Đồ Farrar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -11,43 +11,24 @@
 </head>
 <body>
   <header class="app-header">
-    <div class="header-brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-          <line x1="3" y1="6" x2="25" y2="6" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2" />
-          <line x1="14" y1="6" x2="14" y2="24" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2" />
-          <path d="M14 6 L19 17 L14 23" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M14 23 L9 17 L14 6" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </div>
-      <div>
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <line x1="3" y1="6" x2="25" y2="6" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2" />
+            <line x1="14" y1="6" x2="14" y2="24" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2" />
+            <path d="M14 6 L19 17 L14 23" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M14 23 L9 17 L14 6" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
         <h1>Sơ Đồ Farrar</h1>
-        <p class="subtitle">Khám động học hàm dưới &amp; khớp thái dương hàm (TMJ)</p>
       </div>
-    </div>
-
-    <div class="header-presets" role="group" aria-label="Mẫu lâm sàng nhanh">
-      <span class="presets-label">Mẫu nhanh:</span>
-      <button type="button" class="btn-chip" data-preset="straight">Thẳng mặc định</button>
-      <button type="button" class="btn-chip" data-preset="reference">Mẫu tham khảo</button>
-      <button type="button" class="btn-chip" data-preset="s-curve">Ziczag chữ S</button>
-      <button type="button" class="btn-chip" data-preset="repeat">Ngậm lặp lại há</button>
     </div>
   </header>
 
   <main class="app-layout">
     <!-- BẢNG NHẬP LIỆU -->
     <aside class="control-panel" aria-label="Thông số khám động học">
-      <!-- Quy ước trực diện -->
-      <div class="clinical-note">
-        <div class="clinical-note-title">Quy ước góc nhìn trực diện</div>
-        <div class="orientation-bar">
-          <span class="orient-badge orient-right">← Bên Phải BN (P)</span>
-          <span class="orient-center">O (ICP)</span>
-          <span class="orient-badge orient-left">Bên Trái BN (T) →</span>
-        </div>
-      </div>
-
       <!-- Mục 1: Biên độ vận động tối đa -->
       <section class="panel-section">
         <div class="section-header">
@@ -58,20 +39,20 @@
         <div class="input-grid-2">
           <div class="field">
             <label for="rightLateral">
-              <span class="dot dot-right"></span>Đưa hàm sang Phải (P)
+              <span class="dot" id="dotRight"></span>Sang Phải (P)
             </label>
             <div class="input-unit">
-              <input type="number" id="rightLateral" min="0" max="25" step="0.5" value="6" />
+              <input type="number" id="rightLateral" min="0" max="25" step="0.5" value="6" inputmode="decimal" />
               <span>mm</span>
             </div>
           </div>
 
           <div class="field">
             <label for="leftLateral">
-              <span class="dot dot-left"></span>Đưa hàm sang Trái (T)
+              <span class="dot" id="dotLeft"></span>Sang Trái (T)
             </label>
             <div class="input-unit">
-              <input type="number" id="leftLateral" min="0" max="25" step="0.5" value="5" />
+              <input type="number" id="leftLateral" min="0" max="25" step="0.5" value="5" inputmode="decimal" />
               <span>mm</span>
             </div>
           </div>
@@ -80,10 +61,10 @@
         <div class="input-grid-2">
           <div class="field">
             <label for="maxOpening">
-              <span class="dot dot-axis"></span>Há miệng tối đa
+              <span class="dot" id="dotAxis"></span>Há miệng tối đa
             </label>
             <div class="input-unit">
-              <input type="number" id="maxOpening" min="5" max="80" step="0.5" value="40" />
+              <input type="number" id="maxOpening" min="5" max="80" step="0.5" value="40" inputmode="decimal" />
               <span>mm</span>
             </div>
           </div>
@@ -93,7 +74,7 @@
               Độ cắn phủ (tùy chọn)
             </label>
             <div class="input-unit">
-              <input type="number" id="overbite" min="0" max="15" step="0.5" value="2" />
+              <input type="number" id="overbite" min="0" max="15" step="0.5" value="2" inputmode="decimal" />
               <span>mm</span>
             </div>
           </div>
@@ -106,20 +87,20 @@
       <section class="panel-section">
         <div class="section-header section-header-row">
           <div class="section-title-group">
-            <span class="section-num section-num-open">2</span>
+            <span class="section-num section-num-open" id="badgeOpen">2</span>
             <div>
               <h2>Quỹ đạo Thì Há</h2>
-              <p class="section-hint">Đường màu xanh dương (từ O xuống điểm há tối đa)</p>
+              <p class="section-hint">Từ O xuống điểm há tối đa</p>
             </div>
           </div>
           <button type="button" id="addOpeningZigzag" class="btn-add">
-            + Thêm điểm Ziczag
+            + Thêm Ziczag
           </button>
         </div>
 
         <div id="openingZigzagList" class="zigzag-list"></div>
         <div id="openingEmptyState" class="empty-state">
-          Chế độ mặc định: <strong>Thẳng</strong> (không có điểm ziczag, đường thẳng từ O đến điểm há tối đa).
+          Mặc định: <strong>Thẳng</strong> (từ O đến điểm há tối đa).
         </div>
       </section>
 
@@ -127,14 +108,14 @@
       <section class="panel-section">
         <div class="section-header section-header-row">
           <div class="section-title-group">
-            <span class="section-num section-num-close">3</span>
+            <span class="section-num section-num-close" id="badgeClose">3</span>
             <div>
               <h2>Quỹ đạo Thì Ngậm</h2>
-              <p class="section-hint">Đường màu cam (từ điểm há tối đa ngược về O)</p>
+              <p class="section-hint">Từ điểm há tối đa ngược về O</p>
             </div>
           </div>
           <button type="button" id="addClosingZigzag" class="btn-add btn-add-close">
-            + Thêm điểm Ziczag
+            + Thêm Ziczag
           </button>
         </div>
 
@@ -142,36 +123,91 @@
           <input type="checkbox" id="repeatOpeningPath" />
           <div class="checkbox-text">
             <strong>Lặp lại đường đi của Thì Há</strong>
-            <span>Thì ngậm sẽ đi ngược lại chính xác quỹ đạo của thì há về điểm O</span>
+            <span>Đi ngược lại chính xác quỹ đạo thì há về điểm O</span>
           </div>
         </label>
 
         <div id="closingControlsWrapper">
           <div id="closingZigzagList" class="zigzag-list"></div>
           <div id="closingEmptyState" class="empty-state">
-            Chế độ mặc định: <strong>Thẳng</strong> (đường thẳng từ điểm há tối đa về O).
+            Mặc định: <strong>Thẳng</strong> (từ điểm há tối đa về O).
           </div>
         </div>
       </section>
 
-      <!-- Tùy chọn hiển thị -->
+      <!-- Mục 4: Tùy chọn hiển thị & Giao diện mũi tên -->
       <section class="panel-section panel-section-compact">
         <div class="section-header">
           <h2>Tùy chọn hiển thị</h2>
         </div>
-        <div class="toggle-row">
+
+        <div class="toggle-grid">
           <label class="toggle-item">
-            <input type="checkbox" id="showGrid" />
+            <input type="checkbox" id="showGrid" checked />
             <span>Lưới chia mm</span>
           </label>
           <label class="toggle-item">
             <input type="checkbox" id="showPointLabels" />
             <span>Nhãn tọa độ Ziczag</span>
           </label>
+          <label class="toggle-item toggle-item-full">
+            <input type="checkbox" id="lateralHorizontal" checked />
+            <span>Mũi tên sang Phải / Trái đi ngang (không lệch xuống)</span>
+          </label>
         </div>
-        <div class="field field-inline">
+
+        <div class="field">
           <label for="diagramTitle">Tiêu đề sơ đồ</label>
           <input type="text" id="diagramTitle" value="Sơ Đồ Farrar" placeholder="Sơ Đồ Farrar" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="style-subsection">
+          <div class="sub-header">
+            <h3>Màu sắc &amp; độ dày mũi tên</h3>
+          </div>
+
+          <div class="color-grid">
+            <label class="color-chip" for="colorRight">
+              <input type="color" id="colorRight" value="#4d7c0f" />
+              <span>Sang Phải</span>
+            </label>
+            <label class="color-chip" for="colorLeft">
+              <input type="color" id="colorLeft" value="#e11d98" />
+              <span>Sang Trái</span>
+            </label>
+            <label class="color-chip" for="colorOpening">
+              <input type="color" id="colorOpening" value="#2563eb" />
+              <span>Thì Há</span>
+            </label>
+            <label class="color-chip" for="colorClosing">
+              <input type="color" id="colorClosing" value="#ea580c" />
+              <span>Thì Ngậm</span>
+            </label>
+            <label class="color-chip" for="colorAxis">
+              <input type="color" id="colorAxis" value="#0f172a" />
+              <span>Trục nét đứt</span>
+            </label>
+          </div>
+
+          <div class="slider-grid">
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label for="arrowWidth">Độ dày mũi tên</label>
+                <span class="slider-value" id="arrowWidthVal">2.6 px</span>
+              </div>
+              <input type="range" id="arrowWidth" min="1.4" max="5.0" step="0.2" value="2.6" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label for="axisWidth">Độ dày trục tham chiếu</label>
+                <span class="slider-value" id="axisWidthVal">2.2 px</span>
+              </div>
+              <input type="range" id="axisWidth" min="1.2" max="4.0" step="0.2" value="2.2" />
+            </div>
+          </div>
         </div>
       </section>
     </aside>
@@ -180,8 +216,7 @@
     <section class="canvas-panel" aria-label="Sơ đồ Farrar trực quan">
       <div class="canvas-toolbar">
         <div class="toolbar-meta">
-          <span class="scale-badge" id="scaleIndicator">Tỷ lệ: 1 mm = 10.0 px</span>
-          <span class="status-badge" id="statusIndicator">Hợp lệ</span>
+          <span class="status-badge has-warnings" id="statusIndicator" hidden></span>
         </div>
         <div class="toolbar-actions">
           <button type="button" id="btnReset" class="btn-secondary" title="Đặt lại về mặc định">
@@ -200,29 +235,29 @@
       </div>
 
       <div class="svg-stage" id="svgStage">
-        <svg id="farrarSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 620" role="img" aria-label="Sơ đồ Farrar động học khớp thái dương hàm"></svg>
+        <svg id="farrarSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 620" role="img" aria-label="Sơ đồ Farrar"></svg>
       </div>
 
       <div class="canvas-legend" aria-label="Chú giải màu sắc">
         <div class="legend-item">
-          <span class="legend-swatch swatch-right"></span>
-          <span>Đưa hàm sang Phải (P)</span>
+          <span class="legend-swatch" id="swatchRight"></span>
+          <span>Sang Phải (P)</span>
         </div>
         <div class="legend-item">
-          <span class="legend-swatch swatch-left"></span>
-          <span>Đưa hàm sang Trái (T)</span>
+          <span class="legend-swatch" id="swatchLeft"></span>
+          <span>Sang Trái (T)</span>
         </div>
         <div class="legend-item">
-          <span class="legend-swatch swatch-open"></span>
-          <span>Thì Há (xuống)</span>
+          <span class="legend-swatch" id="swatchOpen"></span>
+          <span>Thì Há</span>
         </div>
         <div class="legend-item">
-          <span class="legend-swatch swatch-close"></span>
-          <span>Thì Ngậm (lên)</span>
+          <span class="legend-swatch" id="swatchClose"></span>
+          <span>Thì Ngậm</span>
         </div>
         <div class="legend-item">
-          <span class="legend-swatch swatch-axis"></span>
-          <span>Trục tham chiếu (đường giữa &amp; ngang)</span>
+          <span class="legend-swatch swatch-axis" id="swatchAxis"></span>
+          <span>Trục tham chiếu</span>
         </div>
       </div>
     </section>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="3" />
+  <!-- Trục tham chiếu nét đứt -->
+  <line x1="10" y1="18" x2="54" y2="18" stroke="#0f172a" stroke-width="3.2" stroke-dasharray="5 4" stroke-linecap="round" />
+  <line x1="32" y1="18" x2="32" y2="54" stroke="#0f172a" stroke-width="3.2" stroke-dasharray="5 4" stroke-linecap="round" />
+  <!-- Đưa hàm sang Phải (P) & Trái (T) -->
+  <line x1="32" y1="18" x2="17" y2="18" stroke="#4d7c0f" stroke-width="3.6" stroke-linecap="round" />
+  <line x1="32" y1="18" x2="47" y2="18" stroke="#e11d98" stroke-width="3.6" stroke-linecap="round" />
+  <!-- Quỹ đạo Thì Há (xanh dương) & Thì Ngậm (cam) -->
+  <path d="M32 18 L43 39 L32 52" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 52 L21 39 L32 18" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
